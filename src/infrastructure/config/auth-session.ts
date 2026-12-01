@@ -1,4 +1,4 @@
-export const DEFAULT_ACCESS_TOKEN_EXPIRES_IN = '60m';
+export const DEFAULT_ACCESS_TOKEN_EXPIRES_IN = '15m';
 export const DEFAULT_REFRESH_TOKEN_EXPIRES_IN = '30d';
 
 const durationUnits = {
