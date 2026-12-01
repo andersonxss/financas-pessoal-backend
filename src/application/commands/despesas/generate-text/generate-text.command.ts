@@ -1,5 +1,3 @@
 export class GenerateTextCommand {
-    constructor(
-        public readonly prompt: string,
-    ) { }
+  constructor(public readonly prompt: string) {}
 }

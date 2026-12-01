@@ -5,5 +5,3 @@ export * from './parcelas';
 export * from './pagamentos';
 export * from './despesas';
 export * from './receitas';
-
-

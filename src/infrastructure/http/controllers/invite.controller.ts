@@ -1,9 +1,25 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { Throttle, minutes } from '@nestjs/throttler';
 import { UserRole } from '@entities';
 import { AcceptInviteDto, CreateInviteDto, PaginationDto } from '@dtos';
-import { type AuthenticatedUser, Public, Roles, TenantAdminService } from '../../auth';
+import {
+  type AuthenticatedUser,
+  Public,
+  Roles,
+  TenantAdminService,
+} from '../../auth';
 
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 @Controller()

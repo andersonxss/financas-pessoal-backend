@@ -1,12 +1,9 @@
-import { IsNotEmpty } from "class-validator";
+import { IsNotEmpty } from 'class-validator';
 
 export class UpdatePagamentosDto {
-    id!: string;
+  @IsNotEmpty()
+  name!: string;
 
-    @IsNotEmpty()
-    name!: string;
-
-    @IsNotEmpty()
-    status_id!: string;
-
+  @IsNotEmpty()
+  status_id!: string;
 }

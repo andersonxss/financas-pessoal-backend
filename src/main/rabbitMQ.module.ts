@@ -5,6 +5,7 @@ import { RabbitMQEventBus, rabbitMQConfig } from '@infrastructure/messaging';
 import { RabbitMQChannelProvider } from 'src/infrastructure/providers/rabbitmq.providers';
 import { TenantContextService } from '../infrastructure/auth/tenant-context.service';
 import { DataSource } from 'typeorm';
+import type { Channel } from 'amqplib';
 
 @Module({
   imports: [CqrsModule],
@@ -20,7 +21,7 @@ import { DataSource } from 'typeorm';
         DataSource,
       ],
       useFactory: (
-        channel,
+        channel: Channel,
         configService: ConfigService,
         commandBus: CommandBus,
         tenantContext: TenantContextService,

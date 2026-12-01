@@ -1,3 +1,1 @@
-export class ListParcelasQuery {
-
-}
+export class ListParcelasQuery {}

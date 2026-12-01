@@ -7,16 +7,16 @@ import { SocketIoGetway } from '../infrastructure/websocket/socketIo.getway';
 const CommandHandlers = [SendMessageHandler];
 
 @Module({
-    imports: [CqrsModule],
-    providers: [
-        ChatGateway,
-        ...CommandHandlers,
-        SocketIoGetway,
-        {
-            provide: 'SocketIoService',
-            useClass: SocketIoGetway,
-        },
-    ],
-    exports: [ChatGateway, 'SocketIoService'],
+  imports: [CqrsModule],
+  providers: [
+    ChatGateway,
+    ...CommandHandlers,
+    SocketIoGetway,
+    {
+      provide: 'SocketIoService',
+      useClass: SocketIoGetway,
+    },
+  ],
+  exports: [ChatGateway, 'SocketIoService'],
 })
-export class SocketIoModule { }
+export class SocketIoModule {}

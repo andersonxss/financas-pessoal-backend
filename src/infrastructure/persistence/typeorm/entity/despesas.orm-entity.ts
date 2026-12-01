@@ -1,4 +1,4 @@
-import { moneyTransformer } from "../money.transformer";
+import { moneyTransformer } from '../money.transformer';
 import { CategoriaOrmEntity } from './categoria.orm-entity';
 import { PagamentosOrmEntity } from './pagamentos.orm-entity';
 import { ParcelaOrmEntity } from './parcelas.orm-entity';
@@ -21,7 +21,12 @@ export class DespesasOrmEntity {
   tenantId!: string;
   @Column()
   descricao!: string;
-  @Column({ type: 'decimal', precision: 10, scale: 2, transformer: moneyTransformer })
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    transformer: moneyTransformer,
+  })
   valor!: number;
   @Column({ type: 'timestamp without time zone' })
   vencimento!: Date;

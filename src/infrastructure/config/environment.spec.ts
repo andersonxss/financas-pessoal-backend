@@ -12,10 +12,12 @@ describe('validateEnvironment', () => {
   };
 
   it('rejects using the migration owner as the runtime role', () => {
-    expect(() => validateEnvironment({
-      ...valid,
-      POSTGRES_APP_USER: valid.POSTGRES_USER,
-    })).toThrow('POSTGRES_APP_USER deve ser diferente de POSTGRES_USER');
+    expect(() =>
+      validateEnvironment({
+        ...valid,
+        POSTGRES_APP_USER: valid.POSTGRES_USER,
+      }),
+    ).toThrow('POSTGRES_APP_USER deve ser diferente de POSTGRES_USER');
   });
 
   it('accepts distinct migration and runtime roles', () => {
@@ -23,9 +25,13 @@ describe('validateEnvironment', () => {
   });
 
   it('rejects token durations that cannot be applied to the cookies', () => {
-    expect(() => validateEnvironment({
-      ...valid,
-      JWT_REFRESH_EXPIRES_IN: 'thirty-days',
-    })).toThrow('JWT_REFRESH_EXPIRES_IN deve usar um valor positivo seguido de s, m, h ou d');
+    expect(() =>
+      validateEnvironment({
+        ...valid,
+        JWT_REFRESH_EXPIRES_IN: 'thirty-days',
+      }),
+    ).toThrow(
+      'JWT_REFRESH_EXPIRES_IN deve usar um valor positivo seguido de s, m, h ou d',
+    );
   });
 });

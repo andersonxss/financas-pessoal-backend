@@ -10,12 +10,30 @@ describe('EnterpriseAuthMultiTenancy migration', () => {
       }),
     };
 
-    await new EnterpriseAuthMultiTenancy1793923300000().up(queryRunner as never);
+    await new EnterpriseAuthMultiTenancy1793923300000().up(
+      queryRunner as never,
+    );
 
-    expect(statements).toContain('ALTER TABLE "users" ENABLE ROW LEVEL SECURITY');
-    expect(statements).toContain('ALTER TABLE "users" FORCE ROW LEVEL SECURITY');
-    expect(statements.some((sql) => sql.includes('CREATE POLICY tenant_isolation ON "gastos"'))).toBe(true);
-    expect(statements.some((sql) => sql.includes('FOREIGN KEY (tenant_id, "categoria_id") REFERENCES "categorias" (tenant_id, id)'))).toBe(true);
-    expect(statements.some((sql) => sql.includes('UQ_users_tenant_email'))).toBe(true);
+    expect(statements).toContain(
+      'ALTER TABLE "users" ENABLE ROW LEVEL SECURITY',
+    );
+    expect(statements).toContain(
+      'ALTER TABLE "users" FORCE ROW LEVEL SECURITY',
+    );
+    expect(
+      statements.some((sql) =>
+        sql.includes('CREATE POLICY tenant_isolation ON "gastos"'),
+      ),
+    ).toBe(true);
+    expect(
+      statements.some((sql) =>
+        sql.includes(
+          'FOREIGN KEY (tenant_id, "categoria_id") REFERENCES "categorias" (tenant_id, id)',
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      statements.some((sql) => sql.includes('UQ_users_tenant_email')),
+    ).toBe(true);
   });
 });

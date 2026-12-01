@@ -4,7 +4,12 @@ import { UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { AuthFacadeService } from './auth-facade.service';
 import { TenantContextService } from './tenant-context.service';
-import { AuthTokenOrmEntity, AuthTokenType, TenantOrmEntity, UserOrmEntity } from '../persistence';
+import {
+  AuthTokenOrmEntity,
+  AuthTokenType,
+  TenantOrmEntity,
+  UserOrmEntity,
+} from '../persistence';
 
 describe('AuthFacadeService', () => {
   it('resets the password with a valid current token and consumes it', async () => {
@@ -44,7 +49,8 @@ describe('AuthFacadeService', () => {
       }),
     };
     const dataSource = {
-      transaction: (callback: (value: typeof manager) => Promise<unknown>) => callback(manager),
+      transaction: (callback: (value: typeof manager) => Promise<unknown>) =>
+        callback(manager),
     };
     const service = new AuthFacadeService(
       dataSource as never,
@@ -57,13 +63,16 @@ describe('AuthFacadeService', () => {
     await service.resetPassword(token, 'Aa1!aa');
 
     expect(userRepository.update).toHaveBeenCalledTimes(1);
-    const [criteria, passwordUpdate] = userRepository.update.mock.calls[0] as unknown as [
+    const [criteria, passwordUpdate] = userRepository.update.mock
+      .calls[0] as unknown as [
       { id: string; tenantId: string },
       { password: string; refreshTokenHash: null },
     ];
     expect(criteria).toEqual({ id: userId, tenantId });
     expect(passwordUpdate.refreshTokenHash).toBeNull();
-    await expect(bcrypt.compare('Aa1!aa', passwordUpdate.password)).resolves.toBe(true);
+    await expect(
+      bcrypt.compare('Aa1!aa', passwordUpdate.password),
+    ).resolves.toBe(true);
     expect(record.usedAt).toBeInstanceOf(Date);
     expect(tokenRepository.save).toHaveBeenCalledWith(record);
   });
@@ -80,7 +89,9 @@ describe('AuthFacadeService', () => {
       name: 'Member',
       role: UserRole.MEMBER,
       active: true,
-      refreshTokenHash: createHash('sha256').update(currentRefreshToken).digest('hex'),
+      refreshTokenHash: createHash('sha256')
+        .update(currentRefreshToken)
+        .digest('hex'),
     };
     const queryBuilder = {
       addSelect: jest.fn().mockReturnThis(),
@@ -105,7 +116,8 @@ describe('AuthFacadeService', () => {
       }),
     };
     const dataSource = {
-      transaction: (callback: (value: typeof manager) => Promise<unknown>) => callback(manager),
+      transaction: (callback: (value: typeof manager) => Promise<unknown>) =>
+        callback(manager),
     };
     const jwtService = {
       verifyAsync: jest.fn().mockResolvedValue({
@@ -116,15 +128,20 @@ describe('AuthFacadeService', () => {
         role: user.role,
         type: 'refresh',
       }),
-      signAsync: jest.fn()
+      signAsync: jest
+        .fn()
         .mockResolvedValueOnce('next-access-token')
         .mockResolvedValueOnce(nextRefreshToken),
     };
     const config = {
-      getOrThrow: jest.fn((key: string) => key === 'JWT_ACCESS_SECRET'
-        ? 'access-secret-with-at-least-32-characters'
-        : 'refresh-secret-with-at-least-32-characters'),
-      get: jest.fn((key: string) => key === 'JWT_ACCESS_EXPIRES_IN' ? '15m' : '30d'),
+      getOrThrow: jest.fn((key: string) =>
+        key === 'JWT_ACCESS_SECRET'
+          ? 'access-secret-with-at-least-32-characters'
+          : 'refresh-secret-with-at-least-32-characters',
+      ),
+      get: jest.fn((key: string) =>
+        key === 'JWT_ACCESS_EXPIRES_IN' ? '15m' : '30d',
+      ),
     };
     const service = new AuthFacadeService(
       dataSource as never,
@@ -159,7 +176,11 @@ describe('AuthFacadeService', () => {
     );
     expect(userRepository.update).toHaveBeenCalledWith(
       { id: userId, tenantId },
-      { refreshTokenHash: createHash('sha256').update(nextRefreshToken).digest('hex') },
+      {
+        refreshTokenHash: createHash('sha256')
+          .update(nextRefreshToken)
+          .digest('hex'),
+      },
     );
   });
 
@@ -175,7 +196,8 @@ describe('AuthFacadeService', () => {
       }),
     };
     const dataSource = {
-      transaction: (callback: (value: typeof manager) => Promise<unknown>) => callback(manager),
+      transaction: (callback: (value: typeof manager) => Promise<unknown>) =>
+        callback(manager),
     };
     const jwtService = {
       verifyAsync: jest.fn().mockResolvedValue({
@@ -188,7 +210,9 @@ describe('AuthFacadeService', () => {
       }),
     };
     const config = {
-      getOrThrow: jest.fn().mockReturnValue('refresh-secret-with-at-least-32-characters'),
+      getOrThrow: jest
+        .fn()
+        .mockReturnValue('refresh-secret-with-at-least-32-characters'),
     };
     const service = new AuthFacadeService(
       dataSource as never,
@@ -198,7 +222,9 @@ describe('AuthFacadeService', () => {
       {} as never,
     );
 
-    await expect(service.refresh('refresh-token')).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.refresh('refresh-token')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
     expect(tenantRepository.findOne).toHaveBeenCalledWith({
       where: {
         id: 'a68cdce7-99d7-4140-a17a-e2e4c7a8aa68',

@@ -1,14 +1,14 @@
 import {
-    Controller,
-    Post,
-    UseInterceptors,
-    UploadedFile,
-    HttpException,
-    HttpStatus,
-    ParseFilePipeBuilder,
-    BadRequestException,
-    Query,
-    Req,
+  Controller,
+  Post,
+  UseInterceptors,
+  UploadedFile,
+  HttpException,
+  HttpStatus,
+  ParseFilePipeBuilder,
+  BadRequestException,
+  Query,
+  Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { multerConfig } from '../multer/multer.config';
@@ -21,61 +21,64 @@ import { AuthenticatedUser } from 'src/infrastructure/auth';
 
 @Controller('files')
 export class UploadController {
-    constructor(private readonly commandBus: CommandBus) { }
+  constructor(private readonly commandBus: CommandBus) {}
 
-    @Post('despesas')
-    @UseInterceptors(
-        FileInterceptor('file', {
-            ...multerConfig,
-            fileFilter: imageFileFilter,
+  @Post('despesas')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      ...multerConfig,
+      fileFilter: imageFileFilter,
+    }),
+  )
+  async upload(
+    @Req() request: Request & { user: AuthenticatedUser },
+    @UploadedFile(
+      new ParseFilePipeBuilder()
+        .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 })
+        .build({
+          errorHttpStatusCode: HttpStatus.BAD_REQUEST,
+          fileIsRequired: true,
         }),
     )
-    async upload(
-        @Req() request: Request & { user: AuthenticatedUser },
-        @UploadedFile(
-            new ParseFilePipeBuilder()
-                .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 })
-                .build({
-                    errorHttpStatusCode: HttpStatus.BAD_REQUEST,
-                    fileIsRequired: true,
-                }),
-        )
-        file: Express.Multer.File,
-        @Query('vencimento') vencimento: string,
-        @Query('tipo') tipo: string,
-    ) {
-        try {
+    file: Express.Multer.File,
+    @Query('vencimento') vencimento: string,
+    @Query('tipo') tipo: string,
+  ) {
+    try {
+      await this.validatePdfSignature(file);
 
+      const upload: unknown = await this.commandBus.execute(
+        new UploadFileDespesasCommand(
+          file,
+          vencimento,
+          tipo,
+          request.user.tenantId,
+        ),
+      );
+      return upload;
+    } catch (error) {
+      const appError = new AppError(error);
+      throw new HttpException(appError.message, appError.status);
+    }
+  }
 
-            await this.validatePdfSignature(file);
+  private async validatePdfSignature(file: Express.Multer.File): Promise<void> {
+    const fileHandle = await open(file.path, 'r');
+    const signature = Buffer.alloc(5);
+    let isPdf = false;
 
-            const upload = await this.commandBus.execute(
-                new UploadFileDespesasCommand(file, vencimento, tipo, request.user.tenantId),
-            );
-            return upload;
-        } catch (error) {
-            const appError = new AppError(error);
-            throw new HttpException(appError.message, appError.status);
-        }
+    try {
+      const { bytesRead } = await fileHandle.read(signature, 0, 5, 0);
+      isPdf = bytesRead === 5 && signature.toString('ascii') === '%PDF-';
+    } finally {
+      await fileHandle.close();
     }
 
-    private async validatePdfSignature(file: Express.Multer.File): Promise<void> {
-        const fileHandle = await open(file.path, 'r');
-        const signature = Buffer.alloc(5);
-        let isPdf = false;
-
-        try {
-            const { bytesRead } = await fileHandle.read(signature, 0, 5, 0);
-            isPdf = bytesRead === 5 && signature.toString('ascii') === '%PDF-';
-        } finally {
-            await fileHandle.close();
-        }
-
-        if (!isPdf) {
-            await unlink(file.path).catch(() => undefined);
-            throw new BadRequestException(
-                'O conteúdo do arquivo não corresponde a um PDF válido',
-            );
-        }
+    if (!isPdf) {
+      await unlink(file.path).catch(() => undefined);
+      throw new BadRequestException(
+        'O conteúdo do arquivo não corresponde a um PDF válido',
+      );
     }
+  }
 }

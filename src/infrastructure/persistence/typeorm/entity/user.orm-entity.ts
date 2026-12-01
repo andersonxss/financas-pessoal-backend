@@ -1,5 +1,12 @@
 import { UserRole } from '../../../../domain/entities/tenant.entity';
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('users')
 @Index(['tenantId', 'email'], { unique: true })
@@ -25,7 +32,11 @@ export class UserOrmEntity {
   @Column({ default: true })
   active!: boolean;
 
-  @Column('varchar', { name: 'refresh_token_hash', nullable: true, select: false })
+  @Column('varchar', {
+    name: 'refresh_token_hash',
+    nullable: true,
+    select: false,
+  })
   refreshTokenHash!: string | null;
 
   @CreateDateColumn({ name: 'created_at', select: false })

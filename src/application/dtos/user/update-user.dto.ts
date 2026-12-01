@@ -1,17 +1,15 @@
-import { IsEmail, IsNotEmpty } from "class-validator";
+import { IsEmail, IsNotEmpty } from 'class-validator';
 
 export class UpdateUserDto {
-    id: string;
+  id!: string;
 
-    @IsNotEmpty()
-    name: string;
+  @IsNotEmpty()
+  name!: string;
 
-    @IsNotEmpty()
-    @IsEmail()
-    email: string;
+  @IsNotEmpty()
+  @IsEmail()
+  email!: string;
 
-    @IsNotEmpty()
-    password: string;
-
-
+  @IsNotEmpty()
+  password!: string;
 }

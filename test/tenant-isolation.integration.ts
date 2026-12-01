@@ -35,7 +35,14 @@ describe('PostgreSQL tenant isolation', () => {
     await runtime.initialize();
     await owner.query(
       `INSERT INTO tenants (id, name, slug) VALUES ($1, $2, $3), ($4, $5, $6)`,
-      [tenantA, 'RLS test A', `rls-a-${tenantA}`, tenantB, 'RLS test B', `rls-b-${tenantB}`],
+      [
+        tenantA,
+        'RLS test A',
+        `rls-a-${tenantA}`,
+        tenantB,
+        'RLS test B',
+        `rls-b-${tenantB}`,
+      ],
     );
   });
 
@@ -43,7 +50,9 @@ describe('PostgreSQL tenant isolation', () => {
     if (runner?.isTransactionActive) await runner.rollbackTransaction();
     if (runner) await runner.release();
     if (owner.isInitialized) {
-      await owner.query(`DELETE FROM tenants WHERE id = ANY($1::uuid[])`, [[tenantA, tenantB]]);
+      await owner.query(`DELETE FROM tenants WHERE id = ANY($1::uuid[])`, [
+        [tenantA, tenantB],
+      ]);
     }
     if (runtime.isInitialized) await runtime.destroy();
     if (owner.isInitialized) await owner.destroy();
@@ -63,12 +72,27 @@ describe('PostgreSQL tenant isolation', () => {
          AND c.relname = ANY($1::text[])
          AND c.relkind = 'r'
        ORDER BY c.relname`,
-      [['auth_tokens', 'categorias', 'gastos', 'pagamentos', 'parcelas', 'receitas', 'status', 'tenant_invites', 'users']],
+      [
+        [
+          'auth_tokens',
+          'categorias',
+          'gastos',
+          'pagamentos',
+          'parcelas',
+          'receitas',
+          'status',
+          'tenant_invites',
+          'users',
+        ],
+      ],
     );
     expect(protectedTables).toHaveLength(9);
-    expect(protectedTables.every((table: { relrowsecurity: boolean; relforcerowsecurity: boolean }) => (
-      table.relrowsecurity && table.relforcerowsecurity
-    ))).toBe(true);
+    expect(
+      protectedTables.every(
+        (table: { relrowsecurity: boolean; relforcerowsecurity: boolean }) =>
+          table.relrowsecurity && table.relforcerowsecurity,
+      ),
+    ).toBe(true);
 
     runner = runtime.createQueryRunner();
     await runner.connect();
@@ -78,19 +102,32 @@ describe('PostgreSQL tenant isolation', () => {
       `SELECT set_config('app.tenant_id', $1, true), set_config('app.user_role', 'MEMBER', true)`,
       [tenantA],
     );
-    await runner.query(`INSERT INTO status (id, tenant_id, name) VALUES ($1, $2, $3)`, [statusA, tenantA, 'Visible']);
+    await runner.query(
+      `INSERT INTO status (id, tenant_id, name) VALUES ($1, $2, $3)`,
+      [statusA, tenantA, 'Visible'],
+    );
 
-    await runner.query(`SELECT set_config('app.tenant_id', $1, true)`, [tenantB]);
-    await runner.query(`INSERT INTO status (id, tenant_id, name) VALUES ($1, $2, $3)`, [statusB, tenantB, 'Hidden']);
+    await runner.query(`SELECT set_config('app.tenant_id', $1, true)`, [
+      tenantB,
+    ]);
+    await runner.query(
+      `INSERT INTO status (id, tenant_id, name) VALUES ($1, $2, $3)`,
+      [statusB, tenantB, 'Hidden'],
+    );
 
-    await runner.query(`SELECT set_config('app.tenant_id', $1, true)`, [tenantA]);
+    await runner.query(`SELECT set_config('app.tenant_id', $1, true)`, [
+      tenantA,
+    ]);
     const visible = await runner.query(
       `SELECT id, tenant_id AS "tenantId" FROM status WHERE id = ANY($1::uuid[]) ORDER BY id`,
       [[statusA, statusB]],
     );
     expect(visible).toEqual([{ id: statusA, tenantId: tenantA }]);
 
-    const update = await runner.query(`UPDATE status SET name = 'tampered' WHERE id = $1`, [statusB]);
+    const update = await runner.query(
+      `UPDATE status SET name = 'tampered' WHERE id = $1`,
+      [statusB],
+    );
     expect(update[1]).toBe(0);
   });
 });

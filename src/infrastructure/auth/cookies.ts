@@ -1,4 +1,7 @@
-export function readCookie(header: string | undefined, name: string): string | undefined {
+export function readCookie(
+  header: string | undefined,
+  name: string,
+): string | undefined {
   if (!header) return undefined;
 
   for (const part of header.split(';')) {

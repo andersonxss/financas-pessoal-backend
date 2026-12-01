@@ -1,3 +1,3 @@
 export class GetReceitasMesQuery {
-    constructor(public readonly mes: number) { }
+  constructor(public readonly mes: number) {}
 }

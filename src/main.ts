@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { ProcessDespesaEvent, ProcessReceitaEvent } from '@events';
 import { type INestApplicationContext, ValidationPipe } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { ServerOptions } from 'socket.io';
 import type { EventBus } from './application/event-bus/event-bus';
 
@@ -15,7 +16,7 @@ class ConfiguredIoAdapter extends IoAdapter {
     super(app);
   }
 
-  createIOServer(port: number, options?: ServerOptions) {
+  createIOServer(port: number, options?: ServerOptions): unknown {
     return super.createIOServer(port, {
       ...options,
       cors: { origin: this.origin, credentials: true },
@@ -24,13 +25,13 @@ class ConfiguredIoAdapter extends IoAdapter {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
   const frontendUrl =
     config.get<string>('FRONTEND_URL') ?? 'http://localhost:5173';
   app.useWebSocketAdapter(new ConfiguredIoAdapter(app, frontendUrl));
   if (config.get<string>('TRUST_PROXY') === 'true') {
-    app.getHttpAdapter().getInstance().set('trust proxy', 1);
+    app.set('trust proxy', 1);
   }
   app.enableCors({
     origin: frontendUrl,

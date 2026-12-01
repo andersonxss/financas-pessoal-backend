@@ -8,4 +8,3 @@ export * from './get-receitas-soma-total-ano/get-receitas-soma-total-ano.handler
 export * from './get-receitas-soma-total-ano/get-receitas-soma-total-ano.query';
 export * from './get-receitas/get-receitas.handler';
 export * from './get-receitas/get-receitas.query';
-

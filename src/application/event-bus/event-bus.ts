@@ -1,6 +1,6 @@
-import { DomainEvent } from "@events";
+import { DomainEvent } from '@events';
 
 export interface EventBus {
-    publish(event: DomainEvent): Promise<void>;
-    consume(event: DomainEvent): Promise<void>;
+  publish(event: DomainEvent): Promise<void>;
+  consume(event: DomainEvent): Promise<void>;
 }

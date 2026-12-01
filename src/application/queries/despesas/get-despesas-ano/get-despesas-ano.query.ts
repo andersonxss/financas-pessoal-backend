@@ -1,3 +1,3 @@
 export class GetDespesasAnoQuery {
-    constructor(public readonly ano: number) { }
+  constructor(public readonly ano: number) {}
 }

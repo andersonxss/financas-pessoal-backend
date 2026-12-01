@@ -2,7 +2,7 @@ interface IRequest {
   dia: number;
   mes: number;
   ano: number;
-  index: number | any;
+  index: number;
 }
 
 export const incrementeParcelas = ({ dia, mes, ano, index }: IRequest) => {

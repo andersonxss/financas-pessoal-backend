@@ -1,5 +1,3 @@
 export class UpdateTokenAuthCommand {
-    constructor(
-        public readonly token: string,
-    ) { }
+  constructor(public readonly token: string) {}
 }

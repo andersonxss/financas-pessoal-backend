@@ -1,2 +1,1 @@
-export class GetDespesasTotalQuery {
-}
+export class GetDespesasTotalQuery {}

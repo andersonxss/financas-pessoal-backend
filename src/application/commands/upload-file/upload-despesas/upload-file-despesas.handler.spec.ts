@@ -49,7 +49,7 @@ describe('UploadFileDespesasHandler', () => {
     );
 
     await expect(access(filePath)).rejects.toThrow();
-    expect(redisService.set).not.toHaveBeenCalled();
+    expect(jest.mocked(redisService.set)).not.toHaveBeenCalled();
   });
 
   it('remove o arquivo após uma extração por IA bem-sucedida', async () => {
@@ -63,13 +63,13 @@ describe('UploadFileDespesasHandler', () => {
     });
 
     await expect(access(filePath)).rejects.toThrow();
-    expect(redisService.set).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(redisService.set)).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(aiService.generateText.mock.calls[0][0])).toContain(
       statusEnum.pago,
     );
-    expect(JSON.stringify(aiService.generateText.mock.calls[0][0])).not.toContain(
-      statusEnum.aberto,
-    );
+    expect(
+      JSON.stringify(aiService.generateText.mock.calls[0][0]),
+    ).not.toContain(statusEnum.aberto);
   });
 
   it('remove o arquivo quando a extração por IA falha', async () => {
@@ -80,6 +80,6 @@ describe('UploadFileDespesasHandler', () => {
     );
 
     await expect(access(filePath)).rejects.toThrow();
-    expect(redisService.set).not.toHaveBeenCalled();
+    expect(jest.mocked(redisService.set)).not.toHaveBeenCalled();
   });
 });

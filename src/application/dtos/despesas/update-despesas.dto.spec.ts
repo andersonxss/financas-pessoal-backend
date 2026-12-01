@@ -19,11 +19,15 @@ describe('UpdateDespesasDto', () => {
   });
 
   it('strips a body id so the route remains the source of the identifier', async () => {
-    await expect(pipe.transform({ ...payload, id: 'outro-id' }, metadata)).resolves.toEqual(payload);
+    await expect(
+      pipe.transform({ ...payload, id: 'outro-id' }, metadata),
+    ).resolves.toEqual(payload);
   });
 
   it('still rejects missing required fields', async () => {
-    await expect(pipe.transform({ ...payload, descricao: '' }, metadata)).rejects.toMatchObject({
+    await expect(
+      pipe.transform({ ...payload, descricao: '' }, metadata),
+    ).rejects.toMatchObject({
       response: { statusCode: 400, message: ['descricao should not be empty'] },
     });
   });

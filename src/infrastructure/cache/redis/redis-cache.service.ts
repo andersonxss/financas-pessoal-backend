@@ -12,7 +12,7 @@ export class RedisCacheService implements RedisService {
 
   async get<T>(key: string): Promise<T | null> {
     const data = await redisClient.get(this.scoped(key));
-    return data ? JSON.parse(data) : null;
+    return data ? (JSON.parse(data) as T) : null;
   }
 
   async findByPattern<T>(

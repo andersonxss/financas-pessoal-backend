@@ -1,3 +1,1 @@
-export class ListPagamentosQuery {
-
-}
+export class ListPagamentosQuery {}

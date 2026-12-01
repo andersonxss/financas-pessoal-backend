@@ -28,14 +28,19 @@ export class JwtAuthGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
-    const request = context.switchToHttp().getRequest<Request & { user?: AuthenticatedUser }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthenticatedUser }>();
     const token = this.extractToken(request);
     if (!token) throw new UnauthorizedException('Autenticação necessária');
 
     try {
-      const payload = await this.jwtService.verifyAsync<AuthenticatedUser>(token, {
-        secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
-      });
+      const payload = await this.jwtService.verifyAsync<AuthenticatedUser>(
+        token,
+        {
+          secret: this.config.getOrThrow<string>('JWT_ACCESS_SECRET'),
+        },
+      );
       if (
         payload.type !== 'access' ||
         !payload.userId ||

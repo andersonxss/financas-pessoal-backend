@@ -21,7 +21,6 @@ import { SecurityModule } from './security.module';
 import { TenantModule } from './tenant.module';
 import { ThrottlerModule, minutes } from '@nestjs/throttler';
 
-
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -36,9 +35,7 @@ import { ThrottlerModule, minutes } from '@nestjs/throttler';
         return getTypeOrmConfig(configService);
       },
     }),
-    ThrottlerModule.forRoot([
-      { name: 'default', ttl: minutes(1), limit: 120 },
-    ]),
+    ThrottlerModule.forRoot([{ name: 'default', ttl: minutes(1), limit: 120 }]),
     SecurityModule,
     TenantModule,
     UserModule,
@@ -53,9 +50,9 @@ import { ThrottlerModule, minutes } from '@nestjs/throttler';
     DespesasModule,
     SocketIoModule,
     AIModule,
-    ReceitasModule
+    ReceitasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

@@ -1,5 +1,3 @@
 export class DeleteCategoriaCommand {
-    constructor(
-        public id: string,
-    ) { }
+  constructor(public id: string) {}
 }
