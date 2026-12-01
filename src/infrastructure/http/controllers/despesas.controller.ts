@@ -50,14 +50,14 @@ export class DespesasController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
-  ) { }
+  ) {}
 
   // @UseGuards(GuardAuthHandler)
   @Post()
   @HttpCode(201)
   async create(@Body() dto: CreateDespesasDto) {
     try {
-      const status = await this.commandBus.execute(
+      const status: unknown = await this.commandBus.execute(
         new CreateDespesasCommand(
           dto.descricao,
           dto.valor,
@@ -82,7 +82,7 @@ export class DespesasController {
     @Body() dto: CreateProcessDataBody,
   ) {
     try {
-      const result = await this.commandBus.execute(
+      const result: unknown = await this.commandBus.execute(
         new CreateDataProcessDespesasCommand(dto.jobId, dto.itens, {
           tenantId: request.user.tenantId,
           userId: request.user.userId,
@@ -100,7 +100,7 @@ export class DespesasController {
   @HttpCode(200)
   async update(@Param('id') id: string, @Body() dto: UpdateDespesasDto) {
     try {
-      const status = await this.commandBus.execute(
+      const status: unknown = await this.commandBus.execute(
         new UpdateDespesasCommand(
           id,
           dto.descricao,
@@ -126,7 +126,7 @@ export class DespesasController {
     @Param('status_id') status_id: string,
   ) {
     try {
-      const status = await this.commandBus.execute(
+      const status: unknown = await this.commandBus.execute(
         new UpdateDespesasStatusCommand(id, status_id),
       );
       return status;
@@ -142,7 +142,7 @@ export class DespesasController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ) {
     try {
-      const removed = await this.commandBus.execute(
+      const removed: unknown = await this.commandBus.execute(
         new DeleteUploadDespesasCommand(id),
       );
 
@@ -163,7 +163,7 @@ export class DespesasController {
   @HttpCode(204)
   async delete(@Param('id') id: string) {
     try {
-      const response = await this.commandBus.execute(
+      const response: unknown = await this.commandBus.execute(
         new DeleteDespesasCommand(id),
       );
       return response;
@@ -175,7 +175,7 @@ export class DespesasController {
 
   @Get('upload')
   @HttpCode(200)
-  async listUploads() {
+  async listUploads(): Promise<unknown> {
     try {
       return await this.queryBus.execute(new ListUploadDespesasQuery());
     } catch (error) {
@@ -190,7 +190,7 @@ export class DespesasController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ) {
     try {
-      const despesas = await this.queryBus.execute(
+      const despesas: unknown = await this.queryBus.execute(
         new GetUploadDespesasQuery(id),
       );
 
@@ -211,7 +211,7 @@ export class DespesasController {
   @HttpCode(200)
   async findAll(@Param('ano') ano: string, @Param('mes') mes: string) {
     try {
-      const despesas = await this.queryBus.execute(
+      const despesas: unknown = await this.queryBus.execute(
         new ListDespesasQuery(Number(ano), Number(mes)),
       );
       return despesas;
@@ -225,7 +225,9 @@ export class DespesasController {
   @HttpCode(200)
   async findTotal() {
     try {
-      const despesas = await this.queryBus.execute(new GetDespesasTotalQuery());
+      const despesas: unknown = await this.queryBus.execute(
+        new GetDespesasTotalQuery(),
+      );
       return despesas;
     } catch (error) {
       const appError = new AppError(error);
@@ -237,7 +239,7 @@ export class DespesasController {
   @HttpCode(200)
   async findSomaTotal(@Param('ano') ano: string) {
     try {
-      const despesas = await this.queryBus.execute(
+      const despesas: unknown = await this.queryBus.execute(
         new GetDespesasSomaTotalMesQuery(Number(ano)),
       );
       return despesas;
@@ -251,7 +253,7 @@ export class DespesasController {
   @HttpCode(200)
   async findSomaTotalPorCategoria(
     @Param('ano', ParseIntPipe) ano: number,
-  ) {
+  ): Promise<unknown> {
     try {
       return await this.queryBus.execute(
         new GetDespesasSomaTotalCategoriaQuery(ano),
@@ -266,7 +268,7 @@ export class DespesasController {
   @HttpCode(200)
   async findSomaTotalPorCategoriaMes(
     @Param('ano', ParseIntPipe) ano: number,
-  ) {
+  ): Promise<unknown> {
     try {
       return await this.queryBus.execute(
         new GetDespesasSomaTotalCategoriaMesQuery(ano),
@@ -281,7 +283,7 @@ export class DespesasController {
   @HttpCode(200)
   async findSomaTotalPorPagamento(
     @Param('ano', ParseIntPipe) ano: number,
-  ) {
+  ): Promise<unknown> {
     try {
       return await this.queryBus.execute(
         new GetDespesasSomaTotalPagamentoQuery(ano),
@@ -296,7 +298,7 @@ export class DespesasController {
   @HttpCode(200)
   async findByMes(@Param('mes') mes: number) {
     try {
-      const despesas = await this.queryBus.execute(
+      const despesas: unknown = await this.queryBus.execute(
         new GetDespesasMesQuery(mes),
       );
       return despesas;
@@ -310,7 +312,7 @@ export class DespesasController {
   @HttpCode(200)
   async findByAno(@Param('ano') ano: number) {
     try {
-      const despesas = await this.queryBus.execute(
+      const despesas: unknown = await this.queryBus.execute(
         new GetDespesasAnoQuery(ano),
       );
       return despesas;
@@ -324,7 +326,9 @@ export class DespesasController {
   @HttpCode(200)
   async findOne(@Param('id') id: string) {
     try {
-      const despesas = await this.queryBus.execute(new GetDespesasQuery(id));
+      const despesas: unknown = await this.queryBus.execute(
+        new GetDespesasQuery(id),
+      );
       return despesas;
     } catch (error) {
       const appError = new AppError(error);

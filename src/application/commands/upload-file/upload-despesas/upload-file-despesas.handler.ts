@@ -142,7 +142,7 @@ export class UploadFileDespesasHandler implements ICommandHandler<UploadFileDesp
         id: id,
         dataCount: Array.isArray(responseAi) ? responseAi.length : 0,
       };
-    } catch (error) {
+    } catch {
       throw new Error('Error processing PDF');
     }
   }

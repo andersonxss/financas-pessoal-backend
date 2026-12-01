@@ -14,7 +14,11 @@ export class AppError {
       return;
     }
 
-    if ('message' in error && typeof error.message === 'string' && error.message.trim()) {
+    if (
+      'message' in error &&
+      typeof error.message === 'string' &&
+      error.message.trim()
+    ) {
       this.message = error.message;
     }
 

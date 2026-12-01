@@ -6,14 +6,13 @@ import type { RedisService } from '@domain/services';
 import { getCachedHomeReport, homeReportCacheKeys } from '@application/utils';
 
 @QueryHandler(GetDespesasSomaTotalPagamentoQuery)
-export class GetDespesasSomaTotalPagamentoHandler
-  implements IQueryHandler<GetDespesasSomaTotalPagamentoQuery> {
+export class GetDespesasSomaTotalPagamentoHandler implements IQueryHandler<GetDespesasSomaTotalPagamentoQuery> {
   constructor(
     @Inject('DespesasRepository')
     private readonly repository: IDespesasRepository,
     @Inject('RedisService')
     private readonly redisService: RedisService,
-  ) { }
+  ) {}
 
   async execute(
     query: GetDespesasSomaTotalPagamentoQuery,

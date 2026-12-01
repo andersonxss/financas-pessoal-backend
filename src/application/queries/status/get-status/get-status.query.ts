@@ -1,3 +1,3 @@
 export class GetStatusQuery {
-    constructor(public readonly id: string) { }
+  constructor(public readonly id: string) {}
 }

@@ -1,5 +1,3 @@
 export class DeleteStatusCommand {
-    constructor(
-        public id: string,
-    ) { }
+  constructor(public id: string) {}
 }

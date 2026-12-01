@@ -1,5 +1,3 @@
 export class CreateStatusCommand {
-    constructor(
-        public readonly name: string,
-    ) { }
+  constructor(public readonly name: string) {}
 }

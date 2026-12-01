@@ -18,25 +18,21 @@ export class CreateDespesasHandler implements ICommandHandler<CreateDespesasComm
     private readonly listParcelasHandler: ListParcelasHandler,
     @Inject('RedisService')
     private readonly redisService: RedisService,
-  ) { }
+  ) {}
 
-  async execute(command: CreateDespesasCommand): Promise<any> {
-    let {
-      descricao,
-      valor,
-      vencimento,
-      categoria_id,
-      status_id,
-      parcela_id,
-      pagamento_id,
-    } = command;
+  async execute(
+    command: CreateDespesasCommand,
+  ): Promise<Despesas | Despesas[]> {
+    let { descricao, vencimento, parcela_id } = command;
+    const { valor, categoria_id, status_id, pagamento_id } = command;
 
-    let { ano, mes, dia }: { ano: number; mes: number; dia: number } =
-      spliDateFormate(vencimento);
+    const dateParts = spliDateFormate(vencimento);
+    let { ano, mes } = dateParts;
+    const { dia } = dateParts;
 
-    if (parcelasEnum.p1 === parcela_id) {
+    if (parcelasEnum.p1 === (parcela_id as parcelasEnum)) {
       const index = 1;
-      if (pagamento_id === tipoPagamentoEnum.cartao) {
+      if ((pagamento_id as tipoPagamentoEnum) === tipoPagamentoEnum.cartao) {
         descricao = `${descricao} 1/1`;
       }
 
@@ -61,7 +57,7 @@ export class CreateDespesasHandler implements ICommandHandler<CreateDespesasComm
     } else {
       const parcelas = await this.listParcelasHandler.execute();
       const getFindIndex = parcelas.findIndex((elem) => elem.id === parcela_id);
-      const despesasCriadas: any[] = [];
+      const despesasCriadas: Despesas[] = [];
       for (const [index, elem] of parcelas.entries()) {
         if (index <= getFindIndex) {
           if (mes === 13) {
@@ -92,7 +88,7 @@ export class CreateDespesasHandler implements ICommandHandler<CreateDespesasComm
     }
   }
 
-  private async saveData(data: Despesas): Promise<any> {
+  private async saveData(data: Despesas): Promise<Despesas> {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     const despesas = this.repository.save(data);
     return despesas;

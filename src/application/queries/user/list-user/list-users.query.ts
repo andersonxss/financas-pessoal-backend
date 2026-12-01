@@ -1,3 +1,1 @@
-export class ListUsersQuery {
-
-}
+export class ListUsersQuery {}

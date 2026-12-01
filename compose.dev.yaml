@@ -1,0 +1,34 @@
+services:
+  api:
+    image: sistema-finance-backend:dev
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    command: npm run start:dev
+    env_file:
+      - .env.development
+    ports:
+      - "3333:3333"
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./package-lock.json
+
+  postgres:
+    ports:
+      - "127.0.0.1:55432:5432"
+
+  redis-finance:
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  rabbitmq-finance:
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"

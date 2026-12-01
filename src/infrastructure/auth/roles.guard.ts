@@ -1,5 +1,10 @@
 import { UserRole } from '@entities';
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY, ROLES_KEY } from './auth.constants';
 import type { AuthenticatedUser } from './auth.types';
@@ -21,7 +26,9 @@ export class RolesGuard implements CanActivate {
     ]);
     if (!roles?.length) return true;
 
-    const request = context.switchToHttp().getRequest<{ user?: AuthenticatedUser }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<{ user?: AuthenticatedUser }>();
     if (!request.user || !roles.includes(request.user.role)) {
       throw new ForbiddenException('Você não tem permissão para esta ação');
     }

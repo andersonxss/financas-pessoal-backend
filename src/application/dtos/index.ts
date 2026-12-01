@@ -7,4 +7,3 @@ export * from './pagamentos';
 export * from './despesas';
 export * from './upload';
 export * from './receitas';
-

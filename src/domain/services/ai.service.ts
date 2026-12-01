@@ -1,3 +1,3 @@
 export interface AIService {
-    generateText(prompt: string | any): Promise<string>;
+  generateText(prompt: unknown): Promise<string>;
 }

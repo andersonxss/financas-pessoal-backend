@@ -16,13 +16,18 @@ export interface DespesaPagamentoTotal {
   total: number;
 }
 
+export interface IDespesasTotalMensal {
+  month: string;
+  total: string;
+}
+
 export interface IDespesasRepository {
   findById(id: string): Promise<Despesas | null>;
   findAll(ano: number, mes: number): Promise<Despesas[] | []>;
   findAllAno(ano: number): Promise<Despesas[] | []>;
   findAllMes(mes: number): Promise<Despesas[] | []>;
   findAllTotalDespesas(): Promise<Despesas[] | []>;
-  findAllSomalTotalDespesas(ano: number): Promise<Despesas[] | []>;
+  findAllSomalTotalDespesas(ano: number): Promise<IDespesasTotalMensal[]>;
   findTotalByCategoria(ano: number): Promise<DespesaCategoriaTotal[]>;
   findTotalByCategoriaMes(ano: number): Promise<DespesaCategoriaMensal[]>;
   findTotalByPagamento(ano: number): Promise<DespesaPagamentoTotal[]>;

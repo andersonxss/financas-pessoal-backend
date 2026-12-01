@@ -1,3 +1,1 @@
-export class ListStatusQuery {
-
-}
+export class ListStatusQuery {}
