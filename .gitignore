@@ -4,6 +4,7 @@
 /build
 /graphify-out
 /uploads/*
+/docs
 
 
 # Logs
