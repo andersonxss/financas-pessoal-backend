@@ -82,40 +82,67 @@ export class TenantAdminService {
 
   async getMember(id: string, lock = false) {
     const tenantId = this.tenantContext.requireTenantId();
-    const member = await this.manager().getRepository(UserOrmEntity).findOne({
-      where: { id, tenantId },
-      select: { id: true, name: true, email: true, role: true, active: true },
-      ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
-    });
+    const member = await this.manager()
+      .getRepository(UserOrmEntity)
+      .findOne({
+        where: { id, tenantId },
+        select: { id: true, name: true, email: true, role: true, active: true },
+        ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
+      });
     if (!member) throw new NotFoundException('Membro não encontrado');
     const self = id === this.tenantContext.requireUserId();
     const superAdmin = this.tenantContext.role === UserRole.SUPER_ADMIN;
-    const canManage = !self && member.role !== UserRole.SUPER_ADMIN &&
-      (superAdmin || (this.tenantContext.role === UserRole.ADMIN && member.role === UserRole.MEMBER));
-    return { ...member, canEdit: self || canManage, canManage, canChangeRole: canManage && superAdmin };
+    const canManage =
+      !self &&
+      member.role !== UserRole.SUPER_ADMIN &&
+      (superAdmin ||
+        (this.tenantContext.role === UserRole.ADMIN &&
+          member.role === UserRole.MEMBER));
+    return {
+      ...member,
+      canEdit: self || canManage,
+      canManage,
+      canChangeRole: canManage && superAdmin,
+    };
   }
 
-  async editMember(id: string, input: { name: string; role: UserRole; active: boolean }) {
+  async editMember(
+    id: string,
+    input: { name: string; role: UserRole; active: boolean },
+  ) {
     const tenantId = this.tenantContext.requireTenantId();
     const member = await this.getMember(id, true);
     const roleChanged = member.role !== input.role;
     const statusChanged = member.active !== input.active;
-    if (!member.canEdit || (statusChanged && !member.canManage) ||
-        (roleChanged && (!member.canChangeRole ||
-          ![UserRole.ADMIN, UserRole.MEMBER].includes(input.role)))) {
+    if (
+      !member.canEdit ||
+      (statusChanged && !member.canManage) ||
+      (roleChanged &&
+        (!member.canChangeRole ||
+          ![UserRole.ADMIN, UserRole.MEMBER].includes(input.role)))
+    ) {
       throw new ForbiddenException('Alteração de acesso não permitida');
     }
     const name = input.name?.trim();
-    if (!name || name.length < 2 || name.length > 120 || typeof input.active !== 'boolean') {
+    if (
+      !name ||
+      name.length < 2 ||
+      name.length > 120 ||
+      typeof input.active !== 'boolean'
+    ) {
       throw new BadRequestException('Dados do membro inválidos');
     }
-    await this.manager().getRepository(UserOrmEntity).update(
-      { id, tenantId },
-      {
-        name, role: input.role, active: input.active,
-        ...(statusChanged || roleChanged ? { refreshTokenHash: null } : {}),
-      },
-    );
+    await this.manager()
+      .getRepository(UserOrmEntity)
+      .update(
+        { id, tenantId },
+        {
+          name,
+          role: input.role,
+          active: input.active,
+          ...(statusChanged || roleChanged ? { refreshTokenHash: null } : {}),
+        },
+      );
     return this.getMember(id);
   }
 
