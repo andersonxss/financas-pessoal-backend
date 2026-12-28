@@ -1,5 +1,10 @@
 import { ValidationPipe } from '@nestjs/common';
-import { AcceptInviteDto, ResetPasswordDto } from './enterprise-auth.dto';
+import {
+  AcceptInviteDto,
+  ChangePasswordDto,
+  ResetPasswordDto,
+  UpdateProfileDto,
+} from './enterprise-auth.dto';
 
 describe('AcceptInviteDto', () => {
   const pipe = new ValidationPipe({
@@ -68,5 +73,55 @@ describe('ResetPasswordDto', () => {
     ).rejects.toMatchObject({
       response: { statusCode: 400 },
     });
+  });
+});
+
+describe('UpdateProfileDto', () => {
+  const pipe = new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  });
+  const metadata = { type: 'body' as const, metatype: UpdateProfileDto };
+
+  it('accepts partial profile updates', async () => {
+    await expect(
+      pipe.transform({ name: 'Novo nome' }, metadata),
+    ).resolves.toEqual({ name: 'Novo nome' });
+    await expect(
+      pipe.transform({ email: 'novo@example.com' }, metadata),
+    ).resolves.toEqual({ email: 'novo@example.com' });
+  });
+
+  it('rejects administrative fields', async () => {
+    await expect(
+      pipe.transform({ name: 'Novo nome', role: 'ADMIN' }, metadata),
+    ).rejects.toMatchObject({ response: { statusCode: 400 } });
+  });
+});
+
+describe('ChangePasswordDto', () => {
+  const pipe = new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+  });
+  const metadata = { type: 'body' as const, metatype: ChangePasswordDto };
+
+  it('accepts the authenticated password change contract', async () => {
+    const payload = {
+      currentPassword: 'Atual1!',
+      newPassword: 'NovaSenha1!',
+    };
+    await expect(pipe.transform(payload, metadata)).resolves.toEqual(payload);
+  });
+
+  it('rejects a weak new password', async () => {
+    await expect(
+      pipe.transform(
+        { currentPassword: 'Atual1!', newPassword: 'senhasemregras' },
+        metadata,
+      ),
+    ).rejects.toMatchObject({ response: { statusCode: 400 } });
   });
 });

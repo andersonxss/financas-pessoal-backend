@@ -1,6 +1,7 @@
 import { UserRole } from '@entities';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -144,6 +145,89 @@ export class AuthFacadeService {
       });
     if (!user) throw new UnauthorizedException('Usuário não encontrado');
     return this.publicUser(user);
+  }
+
+  async updateProfile(
+    userId: string,
+    update: { name?: string; email?: string },
+  ): Promise<Omit<AuthenticatedUser, 'type'>> {
+    if (update.name === undefined && update.email === undefined) {
+      throw new BadRequestException(
+        'Informe ao menos um dado para atualização',
+      );
+    }
+
+    const tenantId = this.tenantContext.requireTenantId();
+    const repository = this.manager().getRepository(UserOrmEntity);
+    const user = await repository.findOne({
+      where: { id: userId, tenantId, active: true },
+    });
+    if (!user) throw new UnauthorizedException('Usuário não encontrado');
+
+    const changes: Partial<Pick<UserOrmEntity, 'name' | 'email'>> = {};
+    if (update.name !== undefined) {
+      const name = update.name.trim();
+      if (name.length < 2) {
+        throw new BadRequestException('O nome deve ter ao menos 2 caracteres');
+      }
+      if (name !== user.name) changes.name = name;
+    }
+
+    if (update.email !== undefined) {
+      const email = update.email.trim().toLowerCase();
+      if (email !== user.email) {
+        const existing = await repository
+          .createQueryBuilder('user')
+          .where('user.tenantId = :tenantId', { tenantId })
+          .andWhere('LOWER(user.email) = :email', { email })
+          .andWhere('user.id <> :userId', { userId })
+          .getOne();
+        if (existing) {
+          throw new ConflictException('Este e-mail já pertence ao tenant');
+        }
+        changes.email = email;
+      }
+    }
+
+    if (Object.keys(changes).length > 0) {
+      await repository.update({ id: userId, tenantId }, changes);
+      Object.assign(user, changes);
+    }
+
+    return this.publicUser(user);
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const tenantId = this.tenantContext.requireTenantId();
+    const repository = this.manager().getRepository(UserOrmEntity);
+    const user = await repository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.id = :userId', { userId })
+      .andWhere('user.tenantId = :tenantId', { tenantId })
+      .andWhere('user.active = true')
+      .getOne();
+
+    if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
+      throw new UnauthorizedException('Senha atual inválida');
+    }
+    if (await bcrypt.compare(newPassword, user.password)) {
+      throw new BadRequestException(
+        'A nova senha deve ser diferente da senha atual',
+      );
+    }
+
+    await repository.update(
+      { id: userId, tenantId },
+      {
+        password: await bcrypt.hash(newPassword, 12),
+        refreshTokenHash: null,
+      },
+    );
   }
 
   async requestRecovery(tenantSlug: string, email: string): Promise<void> {

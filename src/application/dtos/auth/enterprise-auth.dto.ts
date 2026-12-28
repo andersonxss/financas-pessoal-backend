@@ -54,6 +54,35 @@ export class ResetPasswordDto {
   password!: string;
 }
 
+export class UpdateProfileDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name?: string;
+
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(254)
+  email?: string;
+}
+
+export class ChangePasswordDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(128)
+  currentPassword!: string;
+
+  @IsString()
+  @MinLength(6)
+  @MaxLength(128)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).+$/, {
+    message:
+      'A senha deve conter maiúscula, minúscula, número e caractere especial',
+  })
+  newPassword!: string;
+}
+
 export class CreateTenantDto {
   @IsString()
   @MinLength(2)

@@ -57,4 +57,45 @@ describe('AuthController session cookies', () => {
       },
     );
   });
+
+  it('updates only the authenticated user profile', async () => {
+    const userId = 'd39052dc-6f0d-42e4-867d-240f955195dd';
+    const profile = {
+      userId,
+      tenantId: 'a68cdce7-99d7-4140-a17a-e2e4c7a8aa68',
+      email: 'novo@example.com',
+      name: 'Novo nome',
+      role: UserRole.MEMBER,
+    };
+    const auth = { updateProfile: jest.fn().mockResolvedValue(profile) };
+    const controller = new AuthController(auth as never, {} as never);
+
+    const result = await controller.updateProfile(
+      { user: { userId } } as never,
+      { name: 'Novo nome', email: 'novo@example.com' },
+    );
+
+    expect(auth.updateProfile).toHaveBeenCalledWith(userId, {
+      name: 'Novo nome',
+      email: 'novo@example.com',
+    });
+    expect(result).toEqual(profile);
+  });
+
+  it('changes the password of the authenticated user', async () => {
+    const userId = 'd39052dc-6f0d-42e4-867d-240f955195dd';
+    const auth = { changePassword: jest.fn().mockResolvedValue(undefined) };
+    const controller = new AuthController(auth as never, {} as never);
+
+    await controller.changePassword({ user: { userId } } as never, {
+      currentPassword: 'Atual1!',
+      newPassword: 'NovaSenha1!',
+    });
+
+    expect(auth.changePassword).toHaveBeenCalledWith(
+      userId,
+      'Atual1!',
+      'NovaSenha1!',
+    );
+  });
 });

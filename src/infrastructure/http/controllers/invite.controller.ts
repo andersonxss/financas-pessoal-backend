@@ -1,3 +1,4 @@
+import { IsBoolean, IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import {
   Body,
   Controller,
@@ -6,6 +7,7 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -21,6 +23,19 @@ import {
   TenantAdminService,
 } from '../../auth';
 
+class EditMemberDto {
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name!: string;
+
+  @IsIn([UserRole.MEMBER, UserRole.ADMIN, UserRole.SUPER_ADMIN])
+  role!: UserRole;
+
+  @IsBoolean()
+  active!: boolean;
+}
+
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
 @Controller()
 export class InviteController {
@@ -29,6 +44,19 @@ export class InviteController {
   @Get('members')
   members(@Query() query: PaginationDto) {
     return this.service.listMembers(query.page, query.limit);
+  }
+
+  @Get('members/:id')
+  member(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.service.getMember(id);
+  }
+
+  @Patch('members/:id')
+  editMember(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: EditMemberDto,
+  ) {
+    return this.service.editMember(id, dto);
   }
 
   @Get('invites')

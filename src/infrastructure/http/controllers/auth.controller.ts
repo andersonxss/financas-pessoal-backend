@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  Patch,
   Post,
   Req,
   Res,
@@ -10,7 +11,13 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { Throttle, hours, minutes } from '@nestjs/throttler';
-import { LoginDto, RecoveryRequestDto, ResetPasswordDto } from '@dtos';
+import {
+  ChangePasswordDto,
+  LoginDto,
+  RecoveryRequestDto,
+  ResetPasswordDto,
+  UpdateProfileDto,
+} from '@dtos';
 import {
   DEFAULT_ACCESS_TOKEN_EXPIRES_IN,
   DEFAULT_REFRESH_TOKEN_EXPIRES_IN,
@@ -80,6 +87,27 @@ export class AuthController {
   @Get('me')
   async me(@Req() request: Request & { user: AuthenticatedUser }) {
     return this.auth.me(request.user.userId);
+  }
+
+  @Patch('me')
+  async updateProfile(
+    @Req() request: Request & { user: AuthenticatedUser },
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.auth.updateProfile(request.user.userId, dto);
+  }
+
+  @Patch('me/password')
+  @HttpCode(204)
+  async changePassword(
+    @Req() request: Request & { user: AuthenticatedUser },
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
+    await this.auth.changePassword(
+      request.user.userId,
+      dto.currentPassword,
+      dto.newPassword,
+    );
   }
 
   @Public()

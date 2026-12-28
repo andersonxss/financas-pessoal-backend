@@ -12,6 +12,110 @@ import {
 } from '../persistence';
 
 describe('AuthFacadeService', () => {
+  it('updates profile fields without changing tenant, role or active status', async () => {
+    const tenantId = 'a68cdce7-99d7-4140-a17a-e2e4c7a8aa68';
+    const userId = 'd39052dc-6f0d-42e4-867d-240f955195dd';
+    const user = {
+      id: userId,
+      tenantId,
+      email: 'member@example.com',
+      name: 'Member',
+      role: UserRole.ADMIN,
+      active: true,
+    };
+    const queryBuilder = {
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getOne: jest.fn().mockResolvedValue(null),
+    };
+    const userRepository = {
+      findOne: jest.fn().mockResolvedValue(user),
+      createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
+      update: jest.fn().mockResolvedValue({ affected: 1 }),
+    };
+    const manager = {
+      getRepository: jest.fn().mockReturnValue(userRepository),
+    };
+    const tenantContext = {
+      manager,
+      requireTenantId: jest.fn().mockReturnValue(tenantId),
+    };
+    const service = new AuthFacadeService(
+      { manager } as never,
+      {} as never,
+      {} as never,
+      tenantContext as never,
+      {} as never,
+    );
+
+    const result = await service.updateProfile(userId, {
+      name: '  Novo nome  ',
+      email: 'NOVO@EXAMPLE.COM ',
+    });
+
+    expect(userRepository.update).toHaveBeenCalledWith(
+      { id: userId, tenantId },
+      { name: 'Novo nome', email: 'novo@example.com' },
+    );
+    expect(result).toEqual({
+      userId,
+      tenantId,
+      email: 'novo@example.com',
+      name: 'Novo nome',
+      role: UserRole.ADMIN,
+    });
+    expect(user.role).toBe(UserRole.ADMIN);
+    expect(user.active).toBe(true);
+  });
+
+  it('changes the current user password and revokes the refresh token', async () => {
+    const tenantId = 'a68cdce7-99d7-4140-a17a-e2e4c7a8aa68';
+    const userId = 'd39052dc-6f0d-42e4-867d-240f955195dd';
+    const password = await bcrypt.hash('Atual1!', 4);
+    const queryBuilder = {
+      addSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getOne: jest.fn().mockResolvedValue({
+        id: userId,
+        tenantId,
+        password,
+        active: true,
+      }),
+    };
+    const userRepository = {
+      createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
+      update: jest.fn().mockResolvedValue({ affected: 1 }),
+    };
+    const manager = {
+      getRepository: jest.fn().mockReturnValue(userRepository),
+    };
+    const tenantContext = {
+      manager,
+      requireTenantId: jest.fn().mockReturnValue(tenantId),
+    };
+    const service = new AuthFacadeService(
+      { manager } as never,
+      {} as never,
+      {} as never,
+      tenantContext as never,
+      {} as never,
+    );
+
+    await service.changePassword(userId, 'Atual1!', 'NovaSenha1!');
+
+    const [criteria, passwordUpdate] = userRepository.update.mock
+      .calls[0] as unknown as [
+      { id: string; tenantId: string },
+      { password: string; refreshTokenHash: null },
+    ];
+    expect(criteria).toEqual({ id: userId, tenantId });
+    expect(passwordUpdate.refreshTokenHash).toBeNull();
+    await expect(
+      bcrypt.compare('NovaSenha1!', passwordUpdate.password),
+    ).resolves.toBe(true);
+  });
+
   it('resets the password with a valid current token and consumes it', async () => {
     const tenantId = 'a68cdce7-99d7-4140-a17a-e2e4c7a8aa68';
     const tokenId = 'bfa914f3-d1cf-4adc-b203-c0de34b055ef';
